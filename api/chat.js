@@ -6,6 +6,10 @@ export default async function handler(req, res) {
   try {
     const { message } = req.body;
 
+    if (!message) {
+      return res.status(400).json({ error: "No message provided" });
+    }
+
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -24,11 +28,15 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content || "No response.";
+
+    const reply =
+      data?.choices?.[0]?.message?.content ||
+      "I’m online, but I couldn’t generate a response.";
 
     res.status(200).json({ reply });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("API ERROR:", err);
+    res.status(500).json({ error: "Internal server error" });
   }
 }
