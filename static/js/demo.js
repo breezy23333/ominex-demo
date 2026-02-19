@@ -146,18 +146,22 @@ function demoReply(text) {
 
   /* ---------- BACKEND (OPTIONAL) ---------- */
 async function tryBackendReply(userText) {
-    // If your Flask route exists, this will work. If not, it will throw and we fallback.
-    const res = await fetch("/api/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: userText })
-    });
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: userText })
+  });
 
-    if (!res.ok) throw new Error("Backend not ok");
-    const data = await res.json();
-    if (!data || !data.reply) throw new Error("No reply in payload");
-    return String(data.reply);
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error("Backend error: " + t);
   }
+
+  const data = await res.json();
+  if (!data || !data.reply) throw new Error("No reply in payload");
+  return String(data.reply);
+}
+
 
   /* ---------- INTRO: SPEAK ON FIRST GESTURE ---------- */
 function speakIntroOnce() {
