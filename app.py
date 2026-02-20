@@ -62,4 +62,5 @@ def demo_chat():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5501, debug=True)
+    import os
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
